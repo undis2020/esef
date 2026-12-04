@@ -26,6 +26,7 @@ function clock(t = S.t) {
   return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 }
 function hud() {
+  scene();
   $("#clock").textContent = clock();
   $("#money").textContent = (S.income - S.spent) + " cr";
   $("#left").textContent = Math.max(0, D.customers.length - S.i - (cur && !cur.done ? 0 : 1));
@@ -41,7 +42,7 @@ function rep(f, d, why) {
 function chg(list) {
   return list.map(x => `<span class="chg ${x.d > 0 ? "up" : "down"}">${esc(FN(x.f))} ${x.d > 0 ? "+" : ""}${x.d}</span> <small>${esc(x.why)}</small>`).join("<br>");
 }
-function render(html, keep) { $("#main").innerHTML = html; if (!keep) window.scrollTo({ top: 0 }); }
+function render(html, keep) { $("#main").innerHTML = html; scene(); if (!keep) window.scrollTo({ top: 0 }); }
 function bind(map) { for (const [id, fn] of Object.entries(map)) { const el = $("#" + id); if (el) el.onclick = fn; } }
 function timeUp() {
   if (S.t < DAY) return false;
@@ -54,42 +55,59 @@ function timeUp() {
 }
 
 // ---------- 장면(카운터) ----------
-function scene(c) {
-  const stars = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="${(i * 53) % 150 + 6}" r="${i % 3 ? 1 : 1.8}" fill="#cfe9e0" opacity="${0.35 + (i % 4) * 0.15}"/>`).join("");
-  const ring = `<g transform="translate(790 78)" opacity=".85"><ellipse rx="70" ry="22" fill="none" stroke="#5fd3d6" stroke-width="6"/><ellipse rx="70" ry="22" fill="none" stroke="#0f2a29" stroke-width="2" transform="translate(0 -3)"/><ellipse rx="44" ry="13" fill="none" stroke="#5fd3d6" stroke-width="3" transform="translate(120 10)" opacity=".6"/><ellipse rx="28" ry="8" fill="none" stroke="#5fd3d6" stroke-width="2" transform="translate(205 18)" opacity=".4"/></g>`;
-  let person = "";
-  if (c) {
-    const L = c.look, x = 360;
-    const hat = L.hat === "helmet" ? `<path d="M${x - 38} 112a38 38 0 0 1 76 0z" fill="#e6f1ec" opacity=".9"/><rect x="${x - 26}" y="96" width="52" height="16" rx="6" fill="#5fd3d6" opacity=".55"/>`
-      : L.hat === "cap" ? `<path d="M${x - 30} 100a30 26 0 0 1 60 0z" fill="#2b2e33"/><rect x="${x}" y="96" width="44" height="7" rx="3" fill="#2b2e33"/>`
-      : L.hat === "hood" ? `<path d="M${x - 40} 150 q0-70 40-70 q40 0 40 70z" fill="${L.suit}" opacity=".9"/>` : "";
-    const tie = L.tie ? `<path d="M${x - 5} 152 l5 30 l5-30z" fill="#c8452c"/>` : "";
-    const kid = L.kid ? `<g transform="translate(${x + 95} 0)"><rect x="-22" y="168" width="44" height="60" rx="14" fill="#e9b949"/><circle cy="150" r="20" fill="${L.skin}"/><circle cx="-6" cy="148" r="2.4" fill="#10211f"/><circle cx="6" cy="148" r="2.4" fill="#10211f"/><path d="M-10 128 l4 -10 l6 8 l6 -8 l4 10z" fill="#ff7f62"/></g>` : "";
-    person = `<g class="who">
-      <path d="M${x - 70} 260 q0-110 70-110 q70 0 70 110z" fill="${L.suit}"/>
-      <path d="M${x - 70} 260 q0-110 70-110 l0 110z" fill="#000" opacity=".12"/>
-      ${tie}<circle cx="${x}" cy="118" r="34" fill="${L.skin}"/>
-      <circle cx="${x - 12}" cy="116" r="3.4" fill="#10211f"/><circle cx="${x + 12}" cy="116" r="3.4" fill="#10211f"/>
-      <path d="M${x - 10} 134 q10 5 20 0" stroke="#10211f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      ${hat}${kid}</g>
-      <g transform="translate(560 182)"><rect width="120" height="34" rx="6" fill="#ffffff" opacity=".92"/><text x="60" y="22" text-anchor="middle" font-size="14" fill="#10211f" font-family="IBM Plex Sans KR,sans-serif">${esc(c.device.name)}</text></g>`;
-  } else {
-    person = `<text x="360" y="170" text-anchor="middle" font-size="16" fill="#9fbab2" font-family="IBM Plex Sans KR,sans-serif">다음 손님을 기다리는 중</text>`;
+// 배경 그림(1672x941) 위에 정보 레이어를 얹는다. 위치는 그림 기준 %라서 화면 크기가 바뀌어도 따라간다.
+const IMG_W = 1672, IMG_H = 941;
+const box = (x, y, w, h) => `left:${x / IMG_W * 100}%;top:${y / IMG_H * 100}%;width:${w / IMG_W * 100}%;height:${h / IMG_H * 100}%`;
+const ticket = k => "A-" + String(47 + k).padStart(3, "0");
+function scene() {
+  const el = $("#scene");
+  if (!el.dataset.built) {
+    el.dataset.built = "1";
+    el.innerHTML = `<img src="img/counter.jpg" alt="" width="1672" height="941">
+      <svg class="who" viewBox="0 0 ${IMG_W} ${IMG_H}" preserveAspectRatio="none"><defs><clipPath id="behind"><rect width="${IMG_W}" height="692"/></clipPath></defs><g id="person" clip-path="url(#behind)"></g></svg>
+      <div class="ov term" style="${box(182, 470, 350, 192)}"><div class="st"><b id="tSt"></b><small id="tEn"></small></div><div class="nx"><small id="tLbl"></small><b id="tNo"></b><span id="tDev"></span></div></div>
+      <div class="ov board" style="${box(1250, 92, 192, 122)}"><p id="q0"></p><p id="q1"></p><p id="q2"></p></div>
+      <div class="ov note" style="${box(150, 712, 140, 132)}"><p id="memo"></p></div>`;
   }
-  $("#scene").innerHTML = `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice">
-    <rect width="1000" height="260" fill="#0b1f1e"/>
-    <rect x="40" y="0" width="920" height="170" rx="14" fill="#07141a"/>${stars}${ring}
-    <rect x="40" y="0" width="920" height="170" rx="14" fill="none" stroke="#2f5d58" stroke-width="8"/>
-    <line x1="500" y1="0" x2="500" y2="170" stroke="#2f5d58" stroke-width="6"/>
-    ${person}
-    <rect x="0" y="214" width="1000" height="46" fill="#1d4744"/><rect x="0" y="210" width="1000" height="6" fill="#8fe0bf" opacity=".5"/>
-    <rect x="70" y="190" width="110" height="26" rx="4" fill="#163a38" stroke="#2f5d58"/><text x="125" y="208" text-anchor="middle" font-size="13" fill="#8fe0bf" font-family="IBM Plex Sans KR,sans-serif">수리 접수</text>
-  </svg>`;
+  const n = D.customers.length;
+  const phase = !S ? "open" : S.over ? "closed" : !cur ? (S.i < 0 ? "open" : "wait") : cur.done ? "hand" : cur.inDiag ? "diag" : "intake";
+  const T = { open: ["개점 준비 중", "Opening", "첫 번호 / First"], wait: ["접수 대기 중", "Awaiting Intake", "다음 번호 / Next"],
+              intake: ["접수 중", "In Intake", "현재 번호 / Now"], diag: ["진단·수리 중", "Diagnosing", "현재 번호 / Now"],
+              hand: ["인도 중", "Handover", "현재 번호 / Now"], closed: ["업무 종료", "Closed", "오늘 마감 / Done"] }[phase];
+  const k = cur ? S.i : Math.min(S ? S.i + 1 : 0, n);
+  $("#tSt").textContent = T[0]; $("#tEn").textContent = T[1]; $("#tLbl").textContent = T[2];
+  $("#tNo").textContent = phase === "closed" ? `${S.results.length}건` : ticket(k);
+  $("#tDev").textContent = cur ? cur.c.device.name : "";
+  const rows = [];
+  if (cur && !S.over) rows.push(`${ticket(S.i)} → 창구 1`);
+  for (let j = (cur ? S.i + 1 : k); j < n && rows.length < 3 && !(S && S.over); j++) rows.push(`${ticket(j)} 대기`);
+  while (rows.length < 3) rows.push("— —");
+  rows.forEach((r, j) => { $("#q" + j).textContent = r; });
+  $("#memo").textContent = D.stickyNote;
+  const c = cur && !cur.done ? cur.c : null;
+  $("#person").innerHTML = c ? personSvg(c) : "";
+}
+function personSvg(c) {
+  const L = c.look, x = 360;
+  const hat = L.hat === "helmet" ? `<path d="M${x - 38} 112a38 38 0 0 1 76 0z" fill="#e6f1ec" opacity=".9"/><rect x="${x - 26}" y="96" width="52" height="16" rx="6" fill="#5fd3d6" opacity=".55"/>`
+    : L.hat === "cap" ? `<path d="M${x - 30} 100a30 26 0 0 1 60 0z" fill="#2b2e33"/><rect x="${x}" y="96" width="44" height="7" rx="3" fill="#2b2e33"/>`
+    : L.hat === "hood" ? `<path d="M${x - 40} 150 q0-70 40-70 q40 0 40 70z" fill="${L.suit}" opacity=".9"/>` : "";
+  const tie = L.tie ? `<path d="M${x - 5} 152 l5 30 l5-30z" fill="#c8452c"/>` : "";
+  const kid = L.kid ? `<g transform="translate(${x + 95} 0)"><rect x="-22" y="168" width="44" height="60" rx="14" fill="#e9b949"/><circle cy="150" r="20" fill="${L.skin}"/><circle cx="-6" cy="148" r="2.4" fill="#10211f"/><circle cx="6" cy="148" r="2.4" fill="#10211f"/><path d="M-10 128 l4 -10 l6 8 l6 -8 l4 10z" fill="#ff7f62"/></g>` : "";
+  return `<g transform="translate(228 258) scale(1.7)">
+    <ellipse cx="${x}" cy="262" rx="80" ry="10" fill="#000" opacity=".35"/>
+    <path d="M${x - 70} 262 q0-112 70-112 q70 0 70 112z" fill="${L.suit}"/>
+    <path d="M${x - 70} 262 q0-112 70-112 l0 112z" fill="#000" opacity=".14"/>
+    <path d="M${x + 30} 160 q40 20 40 102" stroke="#fff" stroke-width="3" fill="none" opacity=".25"/>
+    ${tie}<circle cx="${x}" cy="118" r="34" fill="${L.skin}"/>
+    <circle cx="${x - 12}" cy="116" r="3.4" fill="#10211f"/><circle cx="${x + 12}" cy="116" r="3.4" fill="#10211f"/>
+    <path d="M${x - 10} 134 q10 5 20 0" stroke="#10211f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${hat}${kid}</g>`;
 }
 
 // ---------- 출근 ----------
 function morning() {
-  scene(null); hud();
+  hud();
   render(`<h2>출근. 오늘의 공문 두 통</h2>
     <p class="hint">공문은 오늘의 규칙입니다. 손님을 받기 전에 읽어 두세요. 이 시험판은 근무 하루(09:00~17:00)짜리입니다.</p>
     <div class="grid2">${D.memos.map((m, k) => `<div class="card memo ${k ? "earth" : ""}"><h3>${esc(m.from)}</h3><p class="meta">${esc(m.meta)}</p><ol>${m.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ol></div>`).join("")}</div>
@@ -104,7 +122,7 @@ function next() {
   if (S.i >= D.customers.length || S.t >= DAY) return evening();
   const c = D.customers[S.i];
   cur = { c, asked: [], marks: {}, log: [], sel: null, found: false, changes: [], arrived: S.t, done: false };
-  scene(c); hud(); intake();
+  hud(); intake();
 }
 
 function intake() {
@@ -296,7 +314,7 @@ function finish(outcome, pay, line, extra) {
     <div class="card"><p>받은 돈: <b>${pay} cr</b>${esc(tipNote)}</p>
     ${cur.changes.length ? `<p>${chg(cur.changes)}</p>` : `<p class="hint">평판 변화 없음.</p>`}</div>
     <div class="row"><button id="go" type="button">${S.i + 1 >= D.customers.length || S.t >= DAY ? "퇴근하기" : "다음 손님"}</button></div>`);
-  bind({ go: () => { scene(null); next(); } });
+  bind({ go: next });
 }
 
 // ---------- 퇴근 ----------
@@ -310,7 +328,7 @@ function evening() {
   const later = S.later.filter(x => typeof x === "object");
   for (const x of later) S.rep[x.f] = Math.max(-5, Math.min(5, S.rep[x.f] + x.d));
   const notes = S.later.filter(x => typeof x === "string");
-  scene(null); hud();
+  hud();
   $("#left").textContent = 0;
   const net = S.income - S.spent;
   render(`<h2>퇴근. 오늘 순수입 ${net} cr</h2>
