@@ -31,8 +31,8 @@ select{font:16px inherit;font-family:inherit;min-height:44px;padding:6px 10px;bo
 .timebar{flex-basis:100%;height:4px;background:#2f5d58;margin:0 calc(-1*max(4vw,14px))}
 .timebar i{display:block;height:100%;width:0;background:#8fe0bf;transition:width .4s}
 .timebar i.late{background:#ff7f62}
-.scene{background:var(--hull);position:relative;overflow:hidden;aspect-ratio:1672/941;width:min(100%,calc(62vh * 1.7768));margin:0 auto;container-type:inline-size;box-shadow:0 0 0 100vmax var(--hull);clip-path:inset(0 -100vmax)}
-@supports (height:100svh){.scene{width:min(100%,calc(62svh * 1.7768))}}
+.scene{background:var(--hull);position:relative;overflow:hidden;aspect-ratio:var(--ar,1.7768);width:min(100%,calc(62vh * var(--ar,1.7768)));margin:0 auto;container-type:inline-size;box-shadow:0 0 0 100vmax var(--hull);clip-path:inset(0 -100vmax)}
+@supports (height:100svh){.scene{width:min(100%,calc(62svh * var(--ar,1.7768)))}}
 .scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene svg.who{position:absolute;inset:0;width:100%;height:100%}
 .ov{position:absolute;overflow:hidden;line-height:1.15}
@@ -45,7 +45,7 @@ select{font:16px inherit;font-family:inherit;min-height:44px;padding:6px 10px;bo
 .board{background:#0b0d0f;border-radius:.3cqw;color:#ffb347;padding:.4cqw .9cqw;display:flex;flex-direction:column;justify-content:space-around;text-shadow:0 0 .5cqw #ff9a2e88}
 .board p{margin:0;font-size:1.45cqw;font-weight:700;white-space:nowrap;border-bottom:.1cqw solid #ffffff14}
 .board p:last-child{border:0}
-.note{background:#ecea9a;transform:rotate(-4deg);color:#2a2a2a;padding:.8cqw;box-shadow:.2cqw .3cqw .6cqw #0006;font-family:"Nanum Pen Script","IBM Plex Sans KR",cursive}
+.note{background:#ecea9a;color:#2a2a2a;padding:.8cqw;box-shadow:.2cqw .3cqw .6cqw #0006;font-family:"Nanum Pen Script","IBM Plex Sans KR",cursive}
 .note p{margin:0;font-size:1.6cqw;line-height:1.15}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}

@@ -56,18 +56,19 @@ function timeUp() {
 
 // ---------- 장면(카운터) ----------
 // 배경 그림(1672x941) 위에 정보 레이어를 얹는다. 위치는 그림 기준 %라서 화면 크기가 바뀌어도 따라간다.
-const IMG_W = 1672, IMG_H = 941;
-const box = (x, y, w, h) => `left:${x / IMG_W * 100}%;top:${y / IMG_H * 100}%;width:${w / IMG_W * 100}%;height:${h / IMG_H * 100}%`;
+const SC = D.scene, IMG_W = SC.width, IMG_H = SC.height;
+const box = ([x, y, w, h]) => `left:${x / IMG_W * 100}%;top:${y / IMG_H * 100}%;width:${w / IMG_W * 100}%;height:${h / IMG_H * 100}%`;
 const ticket = k => "A-" + String(47 + k).padStart(3, "0");
 function scene() {
   const el = $("#scene");
   if (!el.dataset.built) {
     el.dataset.built = "1";
-    el.innerHTML = `<img src="img/counter.jpg" alt="" width="1672" height="941">
-      <svg class="who" viewBox="0 0 ${IMG_W} ${IMG_H}" preserveAspectRatio="none"><defs><clipPath id="behind"><rect width="${IMG_W}" height="692"/></clipPath></defs><g id="person" clip-path="url(#behind)"></g></svg>
-      <div class="ov term" style="${box(182, 470, 350, 192)}"><div class="st"><b id="tSt"></b><small id="tEn"></small></div><div class="nx"><small id="tLbl"></small><b id="tNo"></b><span id="tDev"></span></div></div>
-      <div class="ov board" style="${box(1250, 92, 192, 122)}"><p id="q0"></p><p id="q1"></p><p id="q2"></p></div>
-      <div class="ov note" style="${box(150, 712, 140, 132)}"><p id="memo"></p></div>`;
+    el.style.setProperty("--ar", IMG_W / IMG_H);
+    el.innerHTML = `<img src="${SC.image}" alt="" width="${IMG_W}" height="${IMG_H}">
+      <svg class="who" viewBox="0 0 ${IMG_W} ${IMG_H}" preserveAspectRatio="none"><defs><clipPath id="behind"><rect width="${IMG_W}" height="${SC.person.counterTop}"/></clipPath></defs><g id="person" clip-path="url(#behind)"></g></svg>
+      <div class="ov term" style="${box(SC.terminal)}"><div class="st"><b id="tSt"></b><small id="tEn"></small></div><div class="nx"><small id="tLbl"></small><b id="tNo"></b><span id="tDev"></span></div></div>
+      <div class="ov board" style="${box(SC.board)}"><p id="q0"></p><p id="q1"></p><p id="q2"></p></div>
+      <div class="ov note" style="${box(SC.note)};transform:rotate(${SC.noteTilt}deg)"><p id="memo"></p></div>`;
   }
   const n = D.customers.length;
   const phase = !S ? "open" : S.over ? "closed" : !cur ? (S.i < 0 ? "open" : "wait") : cur.done ? "hand" : cur.inDiag ? "diag" : "intake";
@@ -94,7 +95,8 @@ function personSvg(c) {
     : L.hat === "hood" ? `<path d="M${x - 40} 150 q0-70 40-70 q40 0 40 70z" fill="${L.suit}" opacity=".9"/>` : "";
   const tie = L.tie ? `<path d="M${x - 5} 152 l5 30 l5-30z" fill="#c8452c"/>` : "";
   const kid = L.kid ? `<g transform="translate(${x + 95} 0)"><rect x="-22" y="168" width="44" height="60" rx="14" fill="#e9b949"/><circle cy="150" r="20" fill="${L.skin}"/><circle cx="-6" cy="148" r="2.4" fill="#10211f"/><circle cx="6" cy="148" r="2.4" fill="#10211f"/><path d="M-10 128 l4 -10 l6 8 l6 -8 l4 10z" fill="#ff7f62"/></g>` : "";
-  return `<g transform="translate(228 258) scale(1.7)">
+  const P = SC.person, k = P.scale;
+  return `<g transform="translate(${P.x - x * k} ${P.counterTop + 8 - 262 * k}) scale(${k})">
     <ellipse cx="${x}" cy="262" rx="80" ry="10" fill="#000" opacity=".35"/>
     <path d="M${x - 70} 262 q0-112 70-112 q70 0 70 112z" fill="${L.suit}"/>
     <path d="M${x - 70} 262 q0-112 70-112 l0 112z" fill="#000" opacity=".14"/>
