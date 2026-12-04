@@ -56,19 +56,27 @@ function timeUp() {
 
 // ---------- 장면(카운터) ----------
 // 배경 그림(1672x941) 위에 정보 레이어를 얹는다. 위치는 그림 기준 %라서 화면 크기가 바뀌어도 따라간다.
-const SC = D.scene, IMG_W = SC.width, IMG_H = SC.height;
+// 세로로 긴 휴대폰 화면이면 세로 그림(tall), 아니면 가로 그림(wide)을 쓴다.
+const tallMQ = window.matchMedia("(orientation: portrait) and (max-width: 820px)");
+let SC = D.scene.wide, IMG_W = SC.width, IMG_H = SC.height;
 const box = ([x, y, w, h]) => `left:${x / IMG_W * 100}%;top:${y / IMG_H * 100}%;width:${w / IMG_W * 100}%;height:${h / IMG_H * 100}%`;
+tallMQ.addEventListener("change", () => scene());
 const ticket = k => "A-" + String(47 + k).padStart(3, "0");
 function scene() {
   const el = $("#scene");
-  if (!el.dataset.built) {
-    el.dataset.built = "1";
+  const layout = tallMQ.matches ? "tall" : "wide";
+  if (el.dataset.built !== layout) {
+    el.dataset.built = layout;
+    SC = D.scene[layout]; IMG_W = SC.width; IMG_H = SC.height;
+    el.classList.toggle("tall", layout === "tall");
     el.style.setProperty("--ar", IMG_W / IMG_H);
-    el.innerHTML = `<img src="${SC.image}" alt="" width="${IMG_W}" height="${IMG_H}">
+    el.style.setProperty("--vr", IMG_W / (SC.visibleHeight || IMG_H));
+    el.style.setProperty("--k", SC.textScale * 1672 / IMG_W);
+    el.innerHTML = `<div class="stage"><img src="${SC.image}" alt="" width="${IMG_W}" height="${IMG_H}">
       <svg class="who" viewBox="0 0 ${IMG_W} ${IMG_H}" preserveAspectRatio="none"><defs><clipPath id="behind"><rect width="${IMG_W}" height="${SC.person.counterTop}"/></clipPath></defs><g id="person" clip-path="url(#behind)"></g></svg>
       <div class="ov term" style="${box(SC.terminal)}"><div class="st"><b id="tSt"></b><small id="tEn"></small></div><div class="nx"><small id="tLbl"></small><b id="tNo"></b><span id="tDev"></span></div></div>
       <div class="ov board" style="${box(SC.board)}"><p id="q0"></p><p id="q1"></p><p id="q2"></p></div>
-      <div class="ov note" style="${box(SC.note)};transform:rotate(${SC.noteTilt}deg)"><p id="memo"></p></div>`;
+      <div class="ov note" style="${box(SC.note)};transform:rotate(${SC.noteTilt}deg)"><p id="memo"></p></div></div>`;
   }
   const n = D.customers.length;
   const phase = !S ? "open" : S.over ? "closed" : !cur ? (S.i < 0 ? "open" : "wait") : cur.done ? "hand" : cur.inDiag ? "diag" : "intake";
