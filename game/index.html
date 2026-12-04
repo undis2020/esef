@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정거장 수리 카운터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hud">
+  <h1>정거장 수리 카운터 <small>시험판 · 근무 1일차</small></h1>
+  <div class="meters">
+    <span>시각 <b id="clock">09:00</b></span>
+    <span>오늘 수입 <b id="money">0 cr</b></span>
+    <span>남은 손님 <b id="left">5</b></span>
+    <button id="manualBtn" class="ghost" type="button">기술 편람</button>
+  </div>
+  <div class="timebar"><i id="timefill"></i></div>
+</header>
+<section class="scene" id="scene" aria-hidden="true"></section>
+<main id="main" class="band"></main>
+<dialog id="manual"><div id="manualBody"></div><form method="dialog"><button>닫기</button></form></dialog>
+<script src="data/content.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
