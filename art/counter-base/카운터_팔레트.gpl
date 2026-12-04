@@ -1,0 +1,43 @@
+GIMP Palette
+Name: esef counter
+Columns: 8
+#
+  5   7  15	space0
+ 11  16  32	space1
+ 20  28  51	space2
+ 31  43  74	space3
+255 255 255	star0
+201 214 255	star1
+127 143 184	star2
+ 28  22  20	pl0
+ 59  44  38	pl1
+ 95  70  54	pl2
+138 106  82	pl3
+184 154 122	pl4
+220 198 162	pl5
+ 14  16  21	m0
+ 26  29  36	m1
+ 43  47  57	m2
+ 64  69  79	m3
+ 92  99 112	m4
+128 136 151	m5
+169 177 189	m6
+219 225 232	m7
+ 58  36  16	amber0
+168 100  28	amber1
+232 163  58	amber2
+255 210 122	amber3
+217 169  31	hazard
+201  65  47	red
+255  90  60	navred
+230 225 211	paper
+185 179 164	paper2
+240 221 110	note
+194 173  67	note2
+238 244 255	lamp
+ 18  15  11	screen
+ 91  63  43	cup
+138 100  68	cup2
+ 47  79  44	leaf0
+ 79 122  60	leaf1
+127 168  90	leaf2
