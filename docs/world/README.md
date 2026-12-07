@@ -44,7 +44,7 @@
 | [08-gates.md](08-gates.md) | 가속 게이트(가속 레일 게이트 ARG, 흔히 레일부스터): 별 사이로 배를 쏘고 받는 장치 |
 | [09-resources.md](09-resources.md) | 자원과 광물: 상온 초전도체와 핵심 광물 |
 | [10-communication.md](10-communication.md) | 통신: 음의 에너지 실시간 통신 |
-| [11-space-gate.md](11-space-gate.md) | 공간 게이트(네오스게이트 KJDG, 흔히 워프게이트, 점프게이트): 검은 버블로 두 곳을 잇는 장치 |
+| [11-space-gate.md](11-space-gate.md) | 공간 게이트(카이로스 게이트 KJDG, 흔히 워프게이트, 점프게이트): 검은 버블로 두 곳을 잇는 장치 |
 | [06-science-notes.md](06-science-notes.md) | 하드 SF 설정의 과학 근거와 숫자 |
 | [open-questions.md](open-questions.md) | 결정이 필요한 질문 모음 |
 
